@@ -151,7 +151,7 @@ module decoder (
                 restart_pc38_offset = 2'b00; // restart this instr
             end
             // check for unredirectable instr
-            else if (redirect_taken & ~instr_can_redirect) begin
+            else if (~is_illegal_instr & redirect_taken & ~instr_can_redirect) begin
                 instr_yield = 1'b1;
                 restart_valid = 1'b1;
                 restart_pc38_offset = 2'b10; // restart after this good uncompressed instr
@@ -225,8 +225,8 @@ module decoder (
     assign dest_is_zero = (dest_ar6 == {1'b0, 5'h00});
     assign dest_is_link_ra = (dest_ar6 == {1'b0, 5'h01}) | (dest_ar6 == {1'b0, 5'h05});
 
-    assign strong_want_checkpoint = instr_can_redirect & ~btb_hit;
-    assign weak_want_checkpoint = instr_can_redirect & btb_hit;
+    assign strong_want_checkpoint = ~is_illegal_instr & instr_can_redirect & ~btb_hit;
+    assign weak_want_checkpoint = ~is_illegal_instr & instr_can_redirect & btb_hit;
 
     always_comb begin
         if (uncompressed & uncimm_type) begin
@@ -1766,7 +1766,7 @@ module decoder (
                                 uncB_ar6.is_freg = 1'b1;
                                 uncdest_ar6.is_freg = 1'b1;
                             end
-                            
+
                             7'b000110?: begin
                                 // FDIV.*
                                 is_fpu = 1'b1;
