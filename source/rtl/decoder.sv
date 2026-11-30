@@ -119,9 +119,9 @@ module decoder (
     logic instr_can_redirect;
 
     // uncompressed helper signals
-    logic uncfunct7_is_0bx1xxxxx;
-    logic uncfunct7_is_0bx0xxxxx;
     logic uncfunct7_not_0b0x00000;
+    logic uncfunct7_is_0bx1xxxxx;
+    logic uncfunct6_not_0b0x0000;
     logic uncfm_not_0bx000;
     logic uncimm_type;
 
@@ -207,9 +207,11 @@ module decoder (
     assign cinstr_funct2_high = fetch4B[11:10];
     assign cinstr_funct1 = fetch4B[12];
     
-    assign uncfunct7_is_0bx0xxxxx = ~uncinstr_funct7[5];
-    assign uncfunct7_is_0bx1xxxxx = uncinstr_funct7[5];
     assign uncfunct7_not_0b0x00000 = {uncinstr_funct7[6], uncinstr_funct7[4:0]} != 6'b000000;
+    assign uncfunct7_is_0bx1xxxxx = uncinstr_funct7[5];
+    
+    assign uncfunct6_not_0b0x0000 = {uncinstr_funct7[6], uncinstr_funct7[4:1]} != 5'b00000;
+
     assign uncfm_not_0bx000 = uncinstr_fm[2:0] != 3'b000;
 
     assign A_ar6 = uncompressed ? uncA_ar6 : cA_ar6;
@@ -916,15 +918,15 @@ module decoder (
                             end
 
                             3'b001: begin
-                                if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
-                                    trigger_wfr = 1'b1;
-                                    is_illegal_instr = 1'b1;
-                                end
-                                else begin
+                                if (uncinstr_funct7[6:1] == 6'b000000) begin
                                     // SLLI
                                     is_alu_imm = 1'b1;
                                     op = instrp::ALU_SLL;
                                     dest_write = 1'b1;
+                                end
+                                else begin
+                                    trigger_wfr = 1'b1;
+                                    is_illegal_instr = 1'b1;
                                 end
                             end
 
@@ -950,20 +952,20 @@ module decoder (
                             end
 
                             3'b101: begin
-                                if (uncfunct7_not_0b0x00000) begin
+                                if (uncfunct6_not_0b0x0000) begin
                                     trigger_wfr = 1'b1;
                                     is_illegal_instr = 1'b1;
                                 end 
-                                else if (uncfunct7_is_0bx0xxxxx) begin
-                                    // SRLI
-                                    is_alu_imm = 1'b1;
-                                    op = instrp::ALU_SRL;
-                                    dest_write = 1'b1; 
-                                end
-                                else begin
+                                else if (uncfunct7_is_0bx1xxxxx) begin
                                     // SRAI
                                     is_alu_imm = 1'b1;
                                     op = instrp::ALU_SRA;
+                                    dest_write = 1'b1;
+                                end
+                                else begin
+                                    // SRLI
+                                    is_alu_imm = 1'b1;
+                                    op = instrp::ALU_SRL;
                                     dest_write = 1'b1;
                                 end
                             end
@@ -997,15 +999,15 @@ module decoder (
                             end
 
                             3'b001: begin
-                                if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
-                                    trigger_wfr = 1'b1;
-                                    is_illegal_instr = 1'b1;
-                                end
-                                else begin
+                                if (uncinstr_funct7 == 7'b0000000) begin
                                     // SLLIW
                                     is_alu_imm = 1'b1;
                                     op = instrp::ALU_SLLW;
                                     dest_write = 1'b1;
+                                end
+                                else begin
+                                    trigger_wfr = 1'b1;
+                                    is_illegal_instr = 1'b1;
                                 end
                             end
 
@@ -1014,16 +1016,16 @@ module decoder (
                                     trigger_wfr = 1'b1;
                                     is_illegal_instr = 1'b1;
                                 end 
-                                else if (uncfunct7_is_0bx0xxxxx) begin
-                                    // SRLIW
-                                    is_alu_imm = 1'b1;
-                                    op = instrp::ALU_SRLW;
-                                    dest_write = 1'b1; 
-                                end
-                                else begin
+                                else if (uncfunct7_is_0bx1xxxxx) begin
                                     // SRAIW
                                     is_alu_imm = 1'b1;
                                     op = instrp::ALU_SRAW;
+                                    dest_write = 1'b1;
+                                end
+                                else begin
+                                    // SRLIW
+                                    is_alu_imm = 1'b1;
+                                    op = instrp::ALU_SRLW;
                                     dest_write = 1'b1;
                                 end
                             end
@@ -1109,69 +1111,69 @@ module decoder (
                                         trigger_wfr = 1'b1;
                                         is_illegal_instr = 1'b1;
                                     end
-                                    else if (uncfunct7_is_0bx0xxxxx) begin
-                                        // ADD
-                                        is_alu_reg = 1'b1;
-                                        op = instrp::ALU_ADD;
-                                        dest_write = 1'b1;
-                                    end
-                                    else begin
+                                    else if (uncfunct7_is_0bx1xxxxx) begin
                                         // SUB
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_SUB;
                                         dest_write = 1'b1;
                                     end
+                                    else begin
+                                        // ADD
+                                        is_alu_reg = 1'b1;
+                                        op = instrp::ALU_ADD;
+                                        dest_write = 1'b1;
+                                    end
                                 end
 
                                 3'b001: begin
-                                    if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
-                                        trigger_wfr = 1'b1;
-                                        is_illegal_instr = 1'b1;
-                                    end
-                                    else begin
+                                    if (uncinstr_funct7 == 7'b0000000) begin
                                         // SLL
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_SLL;
                                         dest_write = 1'b1;
                                     end
-                                end
-
-                                3'b010: begin
-                                    if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
+                                    else begin
                                         trigger_wfr = 1'b1;
                                         is_illegal_instr = 1'b1;
                                     end
-                                    else begin
+                                end
+
+                                3'b010: begin
+                                    if (uncinstr_funct7 == 7'b0000000) begin
                                         // SLT
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_SLT;
                                         dest_write = 1'b1;
                                     end
-                                end
-
-                                3'b011: begin
-                                    if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
+                                    else begin
                                         trigger_wfr = 1'b1;
                                         is_illegal_instr = 1'b1;
                                     end
-                                    else begin
+                                end
+
+                                3'b011: begin
+                                    if (uncinstr_funct7 == 7'b0000000) begin
                                         // SLTU
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_SLTU;
                                         dest_write = 1'b1;
                                     end
-                                end
-
-                                3'b100: begin
-                                    if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
+                                    else begin
                                         trigger_wfr = 1'b1;
                                         is_illegal_instr = 1'b1;
                                     end
-                                    else begin
+                                end
+
+                                3'b100: begin
+                                    if (uncinstr_funct7 == 7'b0000000) begin
                                         // XOR
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_XOR;
                                         dest_write = 1'b1;
+                                    end
+                                    else begin
+                                        trigger_wfr = 1'b1;
+                                        is_illegal_instr = 1'b1;
                                     end
                                 end
 
@@ -1180,43 +1182,43 @@ module decoder (
                                         trigger_wfr = 1'b1;
                                         is_illegal_instr = 1'b1;
                                     end
-                                    else if (uncfunct7_is_0bx0xxxxx) begin
-                                        // SRL
-                                        is_alu_reg = 1'b1;
-                                        op = instrp::ALU_SRL;
-                                        dest_write = 1'b1;
-                                    end
-                                    else begin
+                                    else if (uncfunct7_is_0bx1xxxxx) begin
                                         // SRA
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_SRA;
                                         dest_write = 1'b1;
                                     end
+                                    else begin
+                                        // SRL
+                                        is_alu_reg = 1'b1;
+                                        op = instrp::ALU_SRL;
+                                        dest_write = 1'b1;
+                                    end
                                 end
 
                                 3'b110: begin
-                                    if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
-                                        trigger_wfr = 1'b1;
-                                        is_illegal_instr = 1'b1;
-                                    end
-                                    else begin
+                                    if (uncinstr_funct7 == 7'b0000000) begin
                                         // OR
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_OR;
                                         dest_write = 1'b1;
                                     end
-                                end
-
-                                3'b111: begin
-                                    if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
+                                    else begin
                                         trigger_wfr = 1'b1;
                                         is_illegal_instr = 1'b1;
                                     end
-                                    else begin
+                                end
+
+                                3'b111: begin
+                                    if (uncinstr_funct7 == 7'b0000000) begin
                                         // AND
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_AND;
                                         dest_write = 1'b1;
+                                    end
+                                    else begin
+                                        trigger_wfr = 1'b1;
+                                        is_illegal_instr = 1'b1;
                                     end
                                 end
                             endcase
@@ -1283,30 +1285,30 @@ module decoder (
                                         trigger_wfr = 1'b1;
                                         is_illegal_instr = 1'b1;
                                     end
-                                    else if (uncfunct7_is_0bx0xxxxx) begin
-                                        // ADDW
-                                        is_alu_reg = 1'b1;
-                                        op = instrp::ALU_ADDW;
-                                        dest_write = 1'b1;
-                                    end
-                                    else begin
+                                    else if (uncfunct7_is_0bx1xxxxx) begin
                                         // SUBW
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_SUBW;
                                         dest_write = 1'b1;
                                     end
+                                    else begin
+                                        // ADDW
+                                        is_alu_reg = 1'b1;
+                                        op = instrp::ALU_ADDW;
+                                        dest_write = 1'b1;
+                                    end
                                 end
 
                                 3'b001: begin
-                                    if (uncfunct7_not_0b0x00000 | uncfunct7_is_0bx1xxxxx) begin
-                                        trigger_wfr = 1'b1;
-                                        is_illegal_instr = 1'b1;
-                                    end
-                                    else begin
+                                    if (uncinstr_funct7 == 7'b0000000) begin
                                         // SLLW
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_SLLW;
                                         dest_write = 1'b1;
+                                    end
+                                    else begin
+                                        trigger_wfr = 1'b1;
+                                        is_illegal_instr = 1'b1;
                                     end
                                 end
 
@@ -1315,16 +1317,16 @@ module decoder (
                                         trigger_wfr = 1'b1;
                                         is_illegal_instr = 1'b1;
                                     end
-                                    else if (uncfunct7_is_0bx0xxxxx) begin
-                                        // SRLW
-                                        is_alu_reg = 1'b1;
-                                        op = instrp::ALU_SRLW;
-                                        dest_write = 1'b1;
-                                    end
-                                    else begin
+                                    else if (uncfunct7_is_0bx1xxxxx) begin
                                         // SRAW
                                         is_alu_reg = 1'b1;
                                         op = instrp::ALU_SRAW;
+                                        dest_write = 1'b1;
+                                    end
+                                    else begin
+                                        // SRLW
+                                        is_alu_reg = 1'b1;
+                                        op = instrp::ALU_SRLW;
                                         dest_write = 1'b1;
                                     end
                                 end
