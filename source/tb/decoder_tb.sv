@@ -9,6 +9,7 @@
 
 `include "corep.vh"
 `include "instrp.vh"
+`include "fpp.vh"
 
 module decoder_tb #(
 ) ();

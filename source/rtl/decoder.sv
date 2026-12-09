@@ -11,6 +11,7 @@
 
 `include "corep.vh"
 `include "instrp.vh"
+`include "fpp.vh"
 
 module decoder (
 
@@ -105,7 +106,8 @@ module decoder (
     logic [3:0]     uncinstr_fm;
     logic [3:0]     uncinstr_pred_set;
     logic [3:0]     uncinstr_succ_set;
-    logic [11:0]    uncinstr_csr;
+    logic [11:0]    uncinstr_csr; // doing illegal accesses in sysu
+    logic [2:0]     uncinstr_rm;
     
     // compressed instr components
     logic [2:0]     cinstr_funct3;
@@ -124,6 +126,7 @@ module decoder (
     logic uncfunct6_not_0b0x0000;
     logic uncfm_not_0bx000;
     logic uncimm_type;
+    logic uncrm_legal;
 
     corep::ar6_t    uncA_ar6;
     corep::ar6_t    uncB_ar6;
@@ -199,6 +202,8 @@ module decoder (
     assign uncinstr_fm = fetch4B[31:28];
     assign uncinstr_pred_set = fetch4B[27:24];
     assign uncinstr_succ_set = fetch4B[23:20];
+    assign uncinstr_csr = fetch4B[31:20];
+    assign uncinstr_rm = fetch4B[14:12];
 
     assign cinstr_funct3 = fetch4B[15:13];
     assign cinstr_rlow = fetch4B[6:2];
@@ -213,6 +218,17 @@ module decoder (
     assign uncfunct6_not_0b0x0000 = {uncinstr_funct7[6], uncinstr_funct7[4:1]} != 5'b00000;
 
     assign uncfm_not_0bx000 = uncinstr_fm[2:0] != 3'b000;
+
+    always_comb begin
+        case (uncinstr_rm)
+            fpp::RM_RNE, fpp::RM_RTZ, fpp::RM_RDN, fpp::RM_RUP, fpp::RM_RMM, fpp::RM_DYN: begin
+                uncrm_legal = 1'b1;
+            end
+            default: begin
+                uncrm_legal = 1'b0;
+            end
+        endcase
+    end
 
     assign A_ar6 = uncompressed ? uncA_ar6 : cA_ar6;
     assign A_is_zero = (A_ar6 == {1'b0, 5'h00});
@@ -1717,7 +1733,7 @@ module decoder (
                         uncB_ar6.is_freg = 1'b1;
                         uncdest_ar6.is_freg = 1'b1;
 
-                        if (~uncinstr_funct7[1]) begin
+                        if (~uncinstr_funct7[1] & uncrm_legal) begin
                             // FMADD.*, FMSUB.*, FNMSUB.*, FNMADD.*
                             is_fpu = 1'b1;
                             dest_write = 1'b1;
@@ -1738,46 +1754,74 @@ module decoder (
                                 
                             7'b000000?: begin
                                 // FADD.*
-                                is_fpu = 1'b1;
-                                dest_write = 1'b1;
-                                has_freg = 1'b1;
 
                                 uncA_ar6.is_freg = 1'b1;
                                 uncB_ar6.is_freg = 1'b1;
                                 uncdest_ar6.is_freg = 1'b1;
+
+                                if (uncrm_legal) begin
+                                    is_fpu = 1'b1;
+                                    dest_write = 1'b1;
+                                    has_freg = 1'b1;
+                                end
+                                else begin
+                                    trigger_wfr = 1'b1;
+                                    is_illegal_instr = 1'b1;
+                                end
                             end
 
                             7'b000010?: begin
                                 // FSUB.*
-                                is_fpu = 1'b1;
-                                dest_write = 1'b1;
-                                has_freg = 1'b1;
 
                                 uncA_ar6.is_freg = 1'b1;
                                 uncB_ar6.is_freg = 1'b1;
                                 uncdest_ar6.is_freg = 1'b1;
+
+                                if (uncrm_legal) begin
+                                    is_fpu = 1'b1;
+                                    dest_write = 1'b1;
+                                    has_freg = 1'b1;
+                                end
+                                else begin
+                                    trigger_wfr = 1'b1;
+                                    is_illegal_instr = 1'b1;
+                                end
                             end
 
                             7'b000100?: begin
                                 // FMUL.*
-                                is_fpu = 1'b1;
-                                dest_write = 1'b1;
-                                has_freg = 1'b1;
 
                                 uncA_ar6.is_freg = 1'b1;
                                 uncB_ar6.is_freg = 1'b1;
                                 uncdest_ar6.is_freg = 1'b1;
+
+                                if (uncrm_legal) begin
+                                    is_fpu = 1'b1;
+                                    dest_write = 1'b1;
+                                    has_freg = 1'b1;
+                                end
+                                else begin
+                                    trigger_wfr = 1'b1;
+                                    is_illegal_instr = 1'b1;
+                                end
                             end
 
                             7'b000110?: begin
                                 // FDIV.*
-                                is_fpu = 1'b1;
-                                dest_write = 1'b1;
-                                has_freg = 1'b1;
 
                                 uncA_ar6.is_freg = 1'b1;
                                 uncB_ar6.is_freg = 1'b1;
                                 uncdest_ar6.is_freg = 1'b1;
+
+                                if (uncrm_legal) begin
+                                    is_fpu = 1'b1;
+                                    dest_write = 1'b1;
+                                    has_freg = 1'b1;
+                                end
+                                else begin
+                                    trigger_wfr = 1'b1;
+                                    is_illegal_instr = 1'b1;
+                                end
                             end
 
                             7'b010110?: begin
@@ -1786,7 +1830,7 @@ module decoder (
                                 uncA_ar6.is_freg = 1'b1;
                                 uncdest_ar6.is_freg = 1'b1;
 
-                                if (uncinstr_rs2 == 5'b00000) begin
+                                if ((uncinstr_rs2 == 5'b00000) & uncrm_legal) begin
                                     is_fpu = 1'b1;
                                     dest_write = 1'b1;
                                     has_freg = 1'b1;
@@ -1842,17 +1886,23 @@ module decoder (
 
                                 uncA_ar6.is_freg = 1'b1;
                                 
-                                case (uncinstr_rs2)
-                                    5'b00000, 5'b00001, 5'b00010, 5'b00011: begin
-                                        is_fpu = 1'b1;
-                                        dest_write = 1'b1;
-                                        has_freg = 1'b1;
-                                    end
-                                    default: begin
-                                        trigger_wfr = 1'b1;
-                                        is_illegal_instr = 1'b1;
-                                    end
-                                endcase
+                                if (uncrm_legal) begin
+                                    case (uncinstr_rs2)
+                                        5'b00000, 5'b00001, 5'b00010, 5'b00011: begin
+                                            is_fpu = 1'b1;
+                                            dest_write = 1'b1;
+                                            has_freg = 1'b1;
+                                        end
+                                        default: begin
+                                            trigger_wfr = 1'b1;
+                                            is_illegal_instr = 1'b1;
+                                        end
+                                    endcase
+                                end
+                                else begin
+                                    trigger_wfr = 1'b1;
+                                    is_illegal_instr = 1'b1;
+                                end
                             end
 
                             7'b0100000: begin
@@ -1861,7 +1911,7 @@ module decoder (
                                 uncA_ar6.is_freg = 1'b1;
                                 uncdest_ar6.is_freg = 1'b1;
 
-                                if (uncinstr_rs2 == 5'b00001) begin
+                                if ((uncinstr_rs2 == 5'b00001) & uncrm_legal) begin
                                     is_fpu = 1'b1;
                                     dest_write = 1'b1;
                                     has_freg = 1'b1;
@@ -1878,7 +1928,7 @@ module decoder (
                                 uncA_ar6.is_freg = 1'b1;
                                 uncdest_ar6.is_freg = 1'b1;
 
-                                if (uncinstr_rs2 == 5'b00000) begin
+                                if ((uncinstr_rs2 == 5'b00000) & uncrm_legal) begin
                                     is_fpu = 1'b1;
                                     dest_write = 1'b1;
                                     has_freg = 1'b1;
@@ -1937,17 +1987,23 @@ module decoder (
 
                                 uncdest_ar6.is_freg = 1'b1;
                                 
-                                case (uncinstr_rs2)
-                                    5'b00000, 5'b00001, 5'b00010, 5'b00011: begin
-                                        is_fpu = 1'b1;
-                                        dest_write = 1'b1;
-                                        has_freg = 1'b1;
-                                    end
-                                    default: begin
-                                        trigger_wfr = 1'b1;
-                                        is_illegal_instr = 1'b1;
-                                    end
-                                endcase
+                                if (uncrm_legal) begin
+                                    case (uncinstr_rs2)
+                                        5'b00000, 5'b00001, 5'b00010, 5'b00011: begin
+                                            is_fpu = 1'b1;
+                                            dest_write = 1'b1;
+                                            has_freg = 1'b1;
+                                        end
+                                        default: begin
+                                            trigger_wfr = 1'b1;
+                                            is_illegal_instr = 1'b1;
+                                        end
+                                    endcase
+                                end
+                                else begin
+                                    trigger_wfr = 1'b1;
+                                    is_illegal_instr = 1'b1;
+                                end
                             end
 
                             7'b111100?: begin
@@ -1955,7 +2011,7 @@ module decoder (
 
                                 uncdest_ar6.is_freg = 1'b1;
 
-                                if ((uncinstr_rs2 == 5'b00000) & (uncinstr_funct3 == 3'b000)) begin
+                                if ((uncinstr_rs2 == 5'b00000) & (uncinstr_funct3 == 3'b000) & uncrm_legal) begin
                                     is_fpu = 1'b1;
                                     dest_write = 1'b1;
                                     has_freg = 1'b1;
