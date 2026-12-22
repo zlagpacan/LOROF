@@ -1359,20 +1359,32 @@ module decoder (
                         // FENCE's
 
                         // R in succ set
-                        if (uncinstr_succ_set[1]) mem_aq = 1'b1;
-                        // I in succ set
-                        if (uncinstr_succ_set[3]) io_aq = 1'b1;
-                        // FIOM
                         if (
-                            uncinstr_succ_set[3]
-                            & (
-                                (env_exec_mode == corep::EXEC_MODE_S) & (env_menvconfig_FIOM)
-                                | (env_exec_mode == corep::EXEC_MODE_U) & (env_menvconfig_FIOM | env_senvconfig_FIOM)
-                            )        
+                            uncinstr_succ_set[1]
+                            | (
+                                uncinstr_succ_set[3]
+                                & (
+                                    (env_exec_mode == corep::EXEC_MODE_S) & (env_menvconfig_FIOM)
+                                    | (env_exec_mode == corep::EXEC_MODE_U) & (env_menvconfig_FIOM | env_senvconfig_FIOM)
+                                )
+                            )
                         ) mem_aq = 1'b1;
 
-                        // W in pred set
-                        if (uncinstr_pred_set[0]) mem_rl = 1'b1;
+                        // I in succ set
+                        if (uncinstr_succ_set[3]) io_aq = 1'b1;
+
+                        // W in pred set w/ FIOIM
+                        if (
+                            uncinstr_pred_set[0]
+                            | (
+                                uncinstr_succ_set[3]
+                                & (
+                                    (env_exec_mode == corep::EXEC_MODE_S) & (env_menvconfig_FIOM)
+                                    | (env_exec_mode == corep::EXEC_MODE_U) & (env_menvconfig_FIOM | env_senvconfig_FIOM)
+                                )
+                            )     
+                        ) mem_rl = 1'b1;
+
                         // O in pred set
                         if (uncinstr_pred_set[2]) io_rl = 1'b1;
                         
@@ -1419,13 +1431,23 @@ module decoder (
                                 case (uncinstr_funct7)
 
                                     7'b0000000: begin
-                                        if (uncinstr_rs2 == 5'b00000) begin
+                                        if (
+                                            (uncinstr_rs2 == 5'b00000)
+                                            & (uncinstr_rs1 == 5'b00000)
+                                            & (uncinstr_funct3 == 3'b000)
+                                            & (uncinstr_rd == 5'b00000)
+                                        ) begin
                                             // ECALL
                                             is_sysu = 1'b1;
                                             op[2:0] = instrp::SYSU_MISC;
                                             trigger_wfr = 1'b1;
                                         end
-                                        else if (uncinstr_rs2 == 5'b00001) begin
+                                        else if (
+                                            (uncinstr_rs2 == 5'b00001)
+                                            & (uncinstr_rs1 == 5'b00000)
+                                            & (uncinstr_funct3 == 3'b000)
+                                            & (uncinstr_rd == 5'b00000)
+                                        ) begin
                                             // EBREAK
                                             is_sysu = 1'b1;
                                             op[2:0] = instrp::SYSU_MISC;
@@ -1438,39 +1460,37 @@ module decoder (
                                     end
 
                                     7'b0001000: begin
-                                        if (uncinstr_rs2 == 5'b00010) begin
+                                        if (
+                                            (uncinstr_rs2 == 5'b00010)
+                                            & (uncinstr_rs1 == 5'b00000)
+                                            & (uncinstr_funct3 == 3'b000)
+                                            & (uncinstr_rd == 5'b00000)
+                                            & (
+                                                (env_exec_mode == corep::EXEC_MODE_M)
+                                                | (env_exec_mode == corep::EXEC_MODE_S & ~env_trap_sret)
+                                            )
+                                        ) begin
                                             // SRET
-                                            if (
-                                                env_exec_mode == corep::EXEC_MODE_U 
-                                                | 
-                                                (env_exec_mode == corep::EXEC_MODE_S & env_trap_sret)
-                                            ) begin
-                                                trigger_wfr = 1'b1;
-                                                is_illegal_instr = 1'b1;
-                                            end 
-                                            else begin
-                                                is_sysu = 1'b1;
-                                                op[2:0] = instrp::SYSU_MISC;
-                                                trigger_wfr = 1'b1; 
-                                            end
+                                            is_sysu = 1'b1;
+                                            op[2:0] = instrp::SYSU_MISC;
+                                            trigger_wfr = 1'b1; 
                                         end
-                                        else if (uncinstr_rs2 == 5'b00101) begin
+                                        else if (
+                                            (uncinstr_rs2 == 5'b00101)
+                                            & (uncinstr_rs1 == 5'b00000)
+                                            & (uncinstr_funct3 == 3'b000)
+                                            & (uncinstr_rd == 5'b00000)
+                                            & (
+                                                (env_exec_mode == corep::EXEC_MODE_M)
+                                                | (env_exec_mode == corep::EXEC_MODE_S & ~env_trap_wfi)
+                                            )
+                                        ) begin
                                             // WFI
-                                            if (
-                                                env_exec_mode == corep::EXEC_MODE_U
-                                                |
-                                                env_exec_mode == corep::EXEC_MODE_S & env_trap_wfi
-                                            ) begin
-                                                trigger_wfr = 1'b1;
-                                                is_illegal_instr = 1'b1;
-                                            end
-                                            else begin
                                                 // flush fetch to be resumed after interrupt
                                                 // rob takes care of WFI stall state
-                                                is_sysu = 1'b1;
-                                                op[2:0] = instrp::SYSU_MISC;
-                                                trigger_wfr = 1'b1;
-                                            end
+                                            is_sysu = 1'b1;
+                                            op[2:0] = instrp::SYSU_MISC;
+                                            trigger_wfr = 1'b1;
                                         end
                                         else begin
                                             trigger_wfr = 1'b1;
@@ -1481,14 +1501,13 @@ module decoder (
                                     7'b0001001: begin
                                         // SFENCE.VMA
                                         if (
-                                            env_exec_mode == corep::EXEC_MODE_U
-                                            |
-                                            env_exec_mode == corep::EXEC_MODE_S & env_trap_sfence
+                                            (uncinstr_funct3 == 3'b000)
+                                            & (uncinstr_rd == 5'b00000)
+                                            & (
+                                                (env_exec_mode == corep::EXEC_MODE_M)
+                                                | (env_exec_mode == corep::EXEC_MODE_S & ~env_trap_sfence)
+                                            )
                                         ) begin
-                                            trigger_wfr = 1'b1;
-                                            is_illegal_instr = 1'b1;
-                                        end
-                                        else begin
                                             // don't have to flush out instructions
                                                 // FENCE.I will be used if page table update is in executable memory
                                             // do need to make sure no new data mem ops try to get a dTLB translation
@@ -1500,21 +1519,24 @@ module decoder (
                                             op[1:0] = instrp::SFENCE_VMA;
                                             trigger_wfr = 1'b1;
                                         end
+                                        else begin
+                                            trigger_wfr = 1'b1;
+                                            is_illegal_instr = 1'b1;
+                                        end
                                     end
 
                                     7'b0011000: begin
-                                        if (uncinstr_rs2 == 5'b00010) begin
+                                        if (
+                                            (uncinstr_rs2 == 5'b00010)
+                                            & (uncinstr_rs1 == 5'b00000)
+                                            & (uncinstr_funct3 == 3'b000)
+                                            & (uncinstr_rd == 5'b00000)
+                                            & (env_exec_mode == corep::EXEC_MODE_M)
+                                        ) begin
                                             // MRET
-                                            if (env_exec_mode != corep::EXEC_MODE_M)
-                                            begin
-                                                trigger_wfr = 1'b1;
-                                                is_illegal_instr = 1'b1;
-                                            end
-                                            else begin
-                                                is_sysu = 1'b1;
-                                                op[2:0] = instrp::SYSU_MISC;
-                                                trigger_wfr = 1'b1;
-                                            end
+                                            is_sysu = 1'b1;
+                                            op[2:0] = instrp::SYSU_MISC;
+                                            trigger_wfr = 1'b1;
                                         end
                                         else begin
                                             trigger_wfr = 1'b1;

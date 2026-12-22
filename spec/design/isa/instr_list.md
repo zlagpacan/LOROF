@@ -174,6 +174,24 @@ Internally-encoded signals for instr's in instr_types package
         - rs1, rd, imm ignored
     - FU: stamofu
 
+## Machine-Mode Privileged Instructions
+- MRET
+    - {7'b0011000, 5'b00010, 5'b00000, 3'b000, 5'b00000, 5'b11100, 2'b11}
+    - FU: sysu
+- WFI
+    - {7'b0001000, 5'b00101, 5'b00000, 3'b000, 5'b00000, 5'b11100, 2'b11}
+    - FU: sysu
+
+## Supervisor Privileged Instructions
+- SRET
+    - {7'b0001000, 5'b00010, 5'b00000, 3'b000, 5'b00000, 5'b11100, 2'b11}
+    - FU: sysu
+- SFENCE.VMA rs1, rs2
+    - {7'b0001001, rs2[4:0], rs1[4:0], 3'b000, 5'b00000, 5'b11100, 2'b11}
+        - rs1 = VA
+        - rs2 = ASID
+    - FU: stamofu
+
 ## Zicsr Extension
 - CSRRW rd, csr, rs1
     - {csr[11:0], rs1[4:0], 3'b001, rd[4:0], 5'b11100, 2'b11}
@@ -687,22 +705,4 @@ rd'/rs1'/rs2' map to arch reg following {2'b01, rd'/rs1'/rs2'}
 - C.SDSP rs2, uimm
     - SD rs2, uimm(sp/x2)
     - {3'b111, uimm[5:3|8:6], rs2[4:0], 2'b10}
-    - FU: stamofu
-
-## Machine-Mode Privileged Instructions
-- MRET
-    - {7'b0011000, 5'b00010, 5'b00000, 3'b000, 5'b00000, 5'b11100, 2'b11}
-    - FU: sysu
-- WFI
-    - {7'b0001000, 5'b00101, 5'b00000, 3'b000, 5'b00000, 5'b11100, 2'b11}
-    - FU: sysu
-
-## Supervisor Privileged Instructions
-- SRET
-    - {7'b0001000, 5'b00010, 5'b00000, 3'b000, 5'b00000, 5'b11100, 2'b11}
-    - FU: sysu
-- SFENCE.VMA rs1, rs2
-    - {7'b0001001, rs2[4:0], rs1[4:0], 3'b000, 5'b00000, 5'b11100, 2'b11}
-        - rs1 = VA
-        - rs2 = ASID
     - FU: stamofu
