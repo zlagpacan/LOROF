@@ -7457,9 +7457,9 @@ module decoder_tb #(
 		expected_imm20 = 20'h18133;
 	    // ordering
 		expected_amo_is_double = 1'b0;
-		expected_mem_aq = 1'b1;
+		expected_mem_aq = 1'b0;
 		expected_io_aq = 1'b0;
-		expected_mem_rl = 1'b1;
+		expected_mem_rl = 1'b0;
 		expected_io_rl = 1'b0;
 	    // yielding
 		expected_instr_yield = 1'b1;
@@ -7880,6 +7880,1706 @@ module decoder_tb #(
 		expected_dest_is_link_ra = 1'b0;
 	    // imm
 		expected_imm20 = 20'h00010;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "FENCE.I";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {12'h012, 5'h05, 3'b001, 5'h06, 5'b00011, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b1;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b0;
+	    // op
+		expected_op = instrp::FENCE_I;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h05};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b0;
+		expected_A_is_ret_ra = 1'b1;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h12};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h00;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h06};
+		expected_dest_is_zero = 1'b0;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h29012;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b1;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "illegal FENCE*";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {12'h012, 5'h05, 3'b010, 5'h06, 5'b00011, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h05};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b0;
+		expected_A_is_ret_ra = 1'b1;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h12};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h00;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h06};
+		expected_dest_is_zero = 1'b0;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h2a012;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "MRET; M";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_M;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0011000, 5'b00010, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b1;
+		expected_is_illegal_instr = 1'b0;
+	    // op
+		expected_op = instrp::SYSU_MISC;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h02};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h06;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00302;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "MRET; S";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0011000, 5'b00010, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h02};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h06;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00302;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "MRET; U";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_U;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0011000, 5'b00010, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h02};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h06;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00302;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "illegal MRET; M";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_M;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0011001, 5'b00010, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h02};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h06;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00322;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "WFI; M";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_M;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00101, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b1;
+		expected_is_illegal_instr = 1'b0;
+	    // op
+		expected_op = instrp::SYSU_MISC;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h05};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00105;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "WFI; S";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00101, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b1;
+		expected_is_illegal_instr = 1'b0;
+	    // op
+		expected_op = instrp::SYSU_MISC;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h05};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00105;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "WFI; U";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_U;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00101, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h05};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00105;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "illegal WFI; M";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_M;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00101, 5'h00, 3'b100, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h05};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h04105;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "SRET; M";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_M;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00010, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b1;
+		expected_is_illegal_instr = 1'b0;
+	    // op
+		expected_op = instrp::SYSU_MISC;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h02};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00102;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "SRET; S";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00010, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b1;
+		expected_is_illegal_instr = 1'b0;
+	    // op
+		expected_op = instrp::SYSU_MISC;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h02};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00102;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "SRET; U";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_U;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00010, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::SYSU_MISC;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h02};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00102;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "illegal SRET; S";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00010, 5'h00, 3'b000, 5'h10, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::SYSU_MISC;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h02};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h10};
+		expected_dest_is_zero = 1'b0;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00102;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "illegal WFI/SRET; M";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_M;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001000, 5'b00011, 5'h00, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::SYSU_MISC;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h00};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b1;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h03};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h00103;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "SFENCE.VMA; M";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_M;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001001, 5'h07, 5'h08, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b1;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b0;
+	    // op
+		expected_op = instrp::SFENCE_VMA;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h08};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b0;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h07};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h40127;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "SFENCE.VMA; S";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001001, 5'h07, 5'h08, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b1;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b0;
+	    // op
+		expected_op = instrp::SFENCE_VMA;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h08};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b0;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h07};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h40127;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "SFENCE.VMA; S, trap_sfence";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b1;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001001, 5'h07, 5'h08, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h08};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b0;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h07};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h40127;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "SFENCE.VMA; U";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_U;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001001, 5'h07, 5'h08, 3'b000, 5'h00, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h08};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b0;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h07};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h00};
+		expected_dest_is_zero = 1'b1;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h40127;
+	    // ordering
+		expected_amo_is_double = 1'b0;
+		expected_mem_aq = 1'b0;
+		expected_io_aq = 1'b0;
+		expected_mem_rl = 1'b0;
+		expected_io_rl = 1'b0;
+	    // yielding
+		expected_instr_yield = 1'b1;
+		expected_restart_valid = 1'b0;
+		expected_restart_pc38_offset = 2'b00;
+
+		check_outputs();
+
+		@(posedge CLK); #(PERIOD/10);
+
+		// inputs
+		sub_test_case = "illegal SFENCE.VMA; S";
+		$display("\t- sub_test: %s", sub_test_case);
+
+		// reset
+		nRST = 1'b1;
+	    // environment info
+		tb_env_exec_mode = corep::EXEC_MODE_S;
+		tb_env_trap_sfence = 1'b0;
+		tb_env_trap_wfi = 1'b0;
+		tb_env_trap_sret = 1'b0;
+		tb_env_menvconfig_FIOM = 1'b0;
+		tb_env_senvconfig_FIOM = 1'b0;
+	    // instr info
+		tb_fetch4B = {7'b0001001, 5'h07, 5'h08, 3'b000, 5'h09, 5'b11100, 2'b11};
+		tb_btb_hit = 1'b0;
+		tb_redirect_taken = 1'b0;
+		tb_mid_instr_redirect = 1'b0;
+	    // FU select
+	    // op
+	    // A operand
+	    // B operand
+	    // C operand
+	    // dest operand
+	    // imm
+	    // ordering
+	    // yielding
+
+		@(negedge CLK);
+
+		// outputs:
+
+	    // environment info
+	    // instr info
+	    // FU select
+		expected_is_alu_reg = 1'b0;
+		expected_is_alu_imm = 1'b0;
+		expected_is_bru = 1'b0;
+		expected_is_mdu = 1'b0;
+		expected_is_fpu = 1'b0;
+		expected_is_ldu = 1'b0;
+		expected_is_store = 1'b0;
+		expected_is_amo = 1'b0;
+		expected_is_fence = 1'b0;
+		expected_is_sysu = 1'b0;
+		expected_is_illegal_instr = 1'b1;
+	    // op
+		expected_op = instrp::ALU_ADD;
+		expected_dest_write = 1'b0;
+		expected_has_freg = 1'b0;
+		expected_trigger_wfr = 1'b1;
+		expected_strong_want_checkpoint = 1'b0;
+		expected_weak_want_checkpoint = 1'b0;
+	    // A operand
+		expected_A_ar6 = {1'b0, 5'h08};
+		expected_A_unneeded = 1'b1;
+		expected_A_is_zero = 1'b0;
+		expected_A_is_ret_ra = 1'b0;
+	    // B operand
+		expected_B_ar6 = {1'b0, 5'h07};
+		expected_B_unneeded = 1'b1;
+		expected_B_is_zero = 1'b0;
+	    // C operand
+		expected_C_ar5 = 5'h02;
+	    // dest operand
+		expected_dest_ar6 = {1'b0, 5'h09};
+		expected_dest_is_zero = 1'b0;
+		expected_dest_is_link_ra = 1'b0;
+	    // imm
+		expected_imm20 = 20'h40127;
 	    // ordering
 		expected_amo_is_double = 1'b0;
 		expected_mem_aq = 1'b0;

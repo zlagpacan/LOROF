@@ -1357,36 +1357,6 @@ module decoder (
 
                     5'b00011: begin
                         // FENCE's
-
-                        // R in succ set
-                        if (
-                            uncinstr_succ_set[1]
-                            | (
-                                uncinstr_succ_set[3]
-                                & (
-                                    (env_exec_mode == corep::EXEC_MODE_S) & (env_menvconfig_FIOM)
-                                    | (env_exec_mode == corep::EXEC_MODE_U) & (env_menvconfig_FIOM | env_senvconfig_FIOM)
-                                )
-                            )
-                        ) mem_aq = 1'b1;
-
-                        // I in succ set
-                        if (uncinstr_succ_set[3]) io_aq = 1'b1;
-
-                        // W in pred set w/ FIOIM
-                        if (
-                            uncinstr_pred_set[0]
-                            | (
-                                uncinstr_succ_set[3]
-                                & (
-                                    (env_exec_mode == corep::EXEC_MODE_S) & (env_menvconfig_FIOM)
-                                    | (env_exec_mode == corep::EXEC_MODE_U) & (env_menvconfig_FIOM | env_senvconfig_FIOM)
-                                )
-                            )     
-                        ) mem_rl = 1'b1;
-
-                        // O in pred set
-                        if (uncinstr_pred_set[2]) io_rl = 1'b1;
                         
                         case (uncinstr_funct3) 
 
@@ -1399,6 +1369,36 @@ module decoder (
                                     // FENCE, FENCE.TSO
                                     is_fence = 1'b1;
                                     op[1:0] = instrp::FENCE;
+                                    
+                                    // R in succ set
+                                    if (
+                                        uncinstr_succ_set[1]
+                                        | (
+                                            uncinstr_succ_set[3]
+                                            & (
+                                                (env_exec_mode == corep::EXEC_MODE_S) & (env_menvconfig_FIOM)
+                                                | (env_exec_mode == corep::EXEC_MODE_U) & (env_menvconfig_FIOM | env_senvconfig_FIOM)
+                                            )
+                                        )
+                                    ) mem_aq = 1'b1;
+
+                                    // I in succ set
+                                    if (uncinstr_succ_set[3]) io_aq = 1'b1;
+
+                                    // W in pred set w/ FIOIM
+                                    if (
+                                        uncinstr_pred_set[0]
+                                        | (
+                                            uncinstr_succ_set[3]
+                                            & (
+                                                (env_exec_mode == corep::EXEC_MODE_S) & (env_menvconfig_FIOM)
+                                                | (env_exec_mode == corep::EXEC_MODE_U) & (env_menvconfig_FIOM | env_senvconfig_FIOM)
+                                            )
+                                        )     
+                                    ) mem_rl = 1'b1;
+
+                                    // O in pred set
+                                    if (uncinstr_pred_set[2]) io_rl = 1'b1;
                                 end
                             end
 
@@ -1411,7 +1411,7 @@ module decoder (
                                 trigger_wfr = 1'b1;
                                 mem_rl = 1'b1;
                                     // need local hart stores in front of the FENCE.I to be visible to this hart's icache
-                                    // instruction stream after fence.i expects normal program order of stores, not global order
+                                    // instruction stream after FENCE.I expects normal program order of stores, not global order
                             end
 
                             default: begin

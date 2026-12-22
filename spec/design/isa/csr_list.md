@@ -199,6 +199,7 @@ Control/Status Register List for ISA: RV64GC_Zicsr_Zifencei Sv39
                     - will ignore writes, only support little endian
         - TVM:
             - Trap Virtual Memory
+                - for me, calling env_trap_sfence to mimic TSR: env_trap_sret
             - TVM = 0:
                 - satp CSR reads/writes and SFENCE.VMA allowed in S-mode
             - TVM = 1:
@@ -206,6 +207,7 @@ Control/Status Register List for ISA: RV64GC_Zicsr_Zifencei Sv39
             - WARL
         - TW:
             - Timeout Wait
+                - for me, calling env_trap_wfi to mimic TSR: env_trap_sret
             - TW = 0:
                 - S-mode can freely execute WFI
             - TW = 1:
