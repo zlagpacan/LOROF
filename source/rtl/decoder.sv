@@ -341,6 +341,7 @@ module decoder (
                         is_ldu = 1'b1;
                         op = instrp::LDU_D_U;
                         dest_write = 1'b1;
+                        has_freg = 1'b1;
                         cA_ar6 = {1'b0, 2'b01, cinstr_rhigh[2:0]};
                         cdest_ar6 = {1'b1, 2'b01, cinstr_rlow[2:0]};
                         cimm20 = {12'h000, fetch4B[6:5], fetch4B[12:10], 3'b000};
@@ -373,6 +374,7 @@ module decoder (
                             // FSD frs2', uimm(rs1')
                         is_store = 1'b1;
                         op[1:0] = instrp::ST_D;
+                        has_freg = 1'b1;
                         cA_ar6 = {1'b0, 2'b01, cinstr_rhigh[2:0]};
                         cB_ar6 = {1'b1, 2'b01, cinstr_rlow[2:0]};
                         cimm20 = {12'h000, fetch4B[6:5], fetch4B[12:10], 3'b000};
