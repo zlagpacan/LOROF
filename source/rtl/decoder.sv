@@ -1369,7 +1369,7 @@ module decoder (
                                     // FENCE, FENCE.TSO
                                     is_fence = 1'b1;
                                     op[1:0] = instrp::FENCE;
-                                    
+
                                     // R in succ set
                                     if (
                                         uncinstr_succ_set[1]
@@ -1710,14 +1710,14 @@ module decoder (
                         else if (uncinstr_funct3[0]) begin
                             // FLD
                             is_ldu = 1'b1;
-                            op = instrp::LDU_W_N;
+                            op = instrp::LDU_D_U;
                             dest_write = 1'b1;
                             has_freg = 1'b1;
                         end
                         else begin
                             // FLW
                             is_ldu = 1'b1;
-                            op = instrp::LDU_D_U;
+                            op = instrp::LDU_W_N;
                             dest_write = 1'b1;
                             has_freg = 1'b1;
                         end
