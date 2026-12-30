@@ -426,7 +426,7 @@ module decoder (
                     3'b001: begin
                         // C.ADDIW
                             // ADDIW rd, rd, imm
-                        is_bru = 1'b1;
+                        is_alu_imm = 1'b1;
                         op = instrp::ALU_ADDW;
                         dest_write = 1'b1;
                         cA_ar6 = {1'b0, cinstr_rhigh};
@@ -501,7 +501,7 @@ module decoder (
                             2'b11: begin
                                 is_alu_reg = 1'b1;
 
-                                if (cinstr_funct1) begin
+                                if (~cinstr_funct1) begin
 
                                     case (cinstr_funct2_low)
 

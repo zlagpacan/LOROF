@@ -642,6 +642,7 @@ rd'/rs1'/rs2' map to arch reg following {2'b01, rd'/rs1'/rs2'}
     - ADDW rd', rd', rs2'
     - {3'b100, 1'b1, 2'b11, rs1'/rd'[2:0], 2'b01, rs2'[2:0], 2'b01}
     - FU: alu_reg
+< TODO: illegal lower funct2 ^ >
 - C.J imm
     - JAL x0, imm
     - {3'b101, imm[11|4|9:8|10|6|7|3:1|5], 2'b01}
